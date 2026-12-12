@@ -4,6 +4,7 @@ import com.fohanalyzer.audio.AudioSource;
 import com.fohanalyzer.dsp.LeqMeter;
 import com.fohanalyzer.dsp.SignalState;
 import com.fohanalyzer.dsp.Stats;
+import com.fohanalyzer.dsp.TransferCurve;
 import com.fohanalyzer.engine.Engine;
 import com.fohanalyzer.engine.Voice;
 import com.fohanalyzer.mcp.AnalyzerHistory;
@@ -29,6 +30,7 @@ public final class AnalyzerView extends Region
 	private final AppState state;
 	private final Canvas canvas = new Canvas();
 	private final SignalState sig = new SignalState();
+	private final TransferCurve transfer = new TransferCurve();
 	private final Spectrograph spectrograph = new Spectrograph();
 
 	private long t0Nanos = 0;
@@ -134,6 +136,7 @@ public final class AnalyzerView extends Region
 		double dt = lastT < 0 ? 0 : t - lastT;
 		lastT = t;
 		spectrograph.record(frac, sig.dispMic, sig.trimSolo, state.spectroHistory.get(), dt);
+		transfer.update(sig.dispMic, sig.dispSolo, centers, dt);
 
 		if (t - lastReport > 0.12)
 		{
@@ -241,7 +244,8 @@ public final class AnalyzerView extends Region
 		}
 		Draw.Reference ref = state.reference.get();
 		if (ref != null && state.showReference.get()) Draw.drawReference(g, ref, plotW, rtaH, micOn, soloOn);
-		if (tfShown) Draw.drawTransferCurve(g, centers, sig.dispMic, sig.trimSolo, width, plotW, rtaH);
+		if (tfShown) Draw.drawTransferCurve(g, centers, transfer.values(), state.soloTrim.get(), width, plotW,
+			rtaH);
 
 		g.restore();
 

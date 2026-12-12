@@ -271,7 +271,7 @@ public final class PreferencesWindow
 			double t = Math.round(state.stats.get().matchingSoloTrim() * 10) / 10.0;
 			state.soloTrim.set(Math.clamp(t, -AppState.SOLO_TRIM_MAX, AppState.SOLO_TRIM_MAX));
 		});
-		match.setTooltip(new Tooltip("Set the trim from the average Mic−Solo difference"));
+		match.setTooltip(new Tooltip("Set the trim from the average transfer, mic − solo"));
 		HBox row = new HBox(6, lbl, sp, trim, match);
 		row.setAlignment(Pos.CENTER_LEFT);
 		return row;
@@ -579,7 +579,7 @@ public final class PreferencesWindow
 		Map<Integer, String> srcOpts = new LinkedHashMap<>();
 		srcOpts.put(AppState.SPECTRO_MIC, "Mic");
 		srcOpts.put(AppState.SPECTRO_SOLO, "Solo");
-		srcOpts.put(AppState.SPECTRO_DIFF, "Mic−Solo");
+		srcOpts.put(AppState.SPECTRO_DIFF, "Transfer");
 
 		Map<Integer, String> histOpts = new LinkedHashMap<>();
 		histOpts.put(10, "10 s");
@@ -599,7 +599,7 @@ public final class PreferencesWindow
 		Region key = new Region();
 		key.getStyleClass().add("spectro-key");
 		key.setStyle("-fx-background-color: " + colourKeyGradient() + ";");
-		Label diffHint = hint("Mic−Solo spans ±" + Math.round(Spectrograph.DIFF_RANGE)
+		Label diffHint = hint("Transfer (mic − solo) spans ±" + Math.round(Spectrograph.DIFF_RANGE)
 			+ " dB, dark where the mic is quieter; the colour range does not apply to it.");
 
 		// The level range means nothing for a difference, which has its own.

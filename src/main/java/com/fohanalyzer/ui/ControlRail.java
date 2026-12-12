@@ -402,7 +402,7 @@ public final class ControlRail extends ScrollPane
 			String src = switch (state.spectroSource.get())
 			{
 				case AppState.SPECTRO_SOLO -> "Solo";
-				case AppState.SPECTRO_DIFF -> "Mic−Solo";
+				case AppState.SPECTRO_DIFF -> "Transfer";
 				default -> "Mic";
 			};
 			spectro.setText(src + " · " + state.spectroHistory.get() + " s");

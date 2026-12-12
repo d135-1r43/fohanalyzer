@@ -28,7 +28,7 @@ final class Spectrograph
 	 */
 	static final int ROWS = 300;
 
-	/** dB either side of zero the Mic−Solo difference is mapped across. */
+	/** dB either side of zero the transfer (mic − solo) is mapped across. */
 	static final double DIFF_RANGE = 24;
 
 	private static final int LUT_SIZE = 256;

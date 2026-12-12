@@ -5,6 +5,14 @@ carries the `.dmg`. Dependency bumps are summarised rather than listed one by on
 
 ## [Unreleased]
 
+### Changed
+
+- The transfer curve is calmer: smoothed across a sixth of an octave and over about 0.7 s,
+  faded out below 50 Hz and above 12 kHz, and faint where mic and solo agree, so only the
+  deviations stand out.
+- Mic−Solo is called Transfer on the strip, in the rail and in Preferences; the minus was
+  lost at that size and "MicSolo" said nothing.
+
 ## [2.7.0] — 2026-11-22
 
 ### Added

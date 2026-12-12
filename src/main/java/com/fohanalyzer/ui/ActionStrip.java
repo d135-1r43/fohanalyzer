@@ -61,7 +61,7 @@ public final class ActionStrip extends HBox
 		HBox traces = group(
 			chip("Mic", "#22d3ee", state.micOn, "Draw the measurement mic"),
 			chip("Solo", "#f5a524", state.soloOn, "Draw the solo bus"),
-			chip("Mic−Solo", "#b794f6", state.showTransfer, "Draw the transfer curve, mic minus solo"));
+			chip("Transfer", "#b794f6", state.showTransfer, "Draw the transfer curve, mic − solo"));
 
 		Button reference = chip("Reference", null, state.showReference, "Show the captured reference");
 		reference.disableProperty().bind(state.reference.isNull());

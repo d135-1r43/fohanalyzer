@@ -284,36 +284,100 @@ public final class Draw
 		g.setLineDashes(null);
 	}
 
-	public static void drawTransferCurve(GraphicsContext g, double[] centers, float[] dispMic,
-		float[] dispSolo, double width, double plotW, double plotH)
+	/**
+	 * How much of the transfer curve to show at {@code f}: nothing at the edges
+	 * of the plot, where a measurement mic no longer measures, rising to full
+	 * between 50 Hz and 12 kHz.
+	 */
+	static double transferEdgeFade(double f)
 	{
+		double lo = smoothstep(Math.log(20), Math.log(50), Math.log(f));
+		double hi = 1 - smoothstep(Math.log(12000), Math.log(20000), Math.log(f));
+		return lo * hi;
+	}
+
+	/**
+	 * How strongly a transfer of {@code db} is highlighted: hardly where mic
+	 * and solo agree, fully from 6 dB apart.
+	 */
+	static double transferEmphasis(double db)
+	{
+		return smoothstep(1, 6, Math.abs(db));
+	}
+
+	private static double smoothstep(double a, double b, double x)
+	{
+		double t = Math.clamp((x - a) / (b - a), 0.0, 1.0);
+		return t * t * (3 - 2 * t);
+	}
+
+	/**
+	 * The transfer curve, {@code tf − trim} per band. Its alpha follows the
+	 * frequency along a horizontal gradient: faded out at the plot's edges, and
+	 * faint where the curve sits on 0 dB, so only the deviations stand out.
+	 */
+	public static void drawTransferCurve(GraphicsContext g, double[] centers, double[] tf, double trim,
+		double width, double plotW, double plotH)
+	{
+		int n = centers.length;
+		if (tf.length != n || n < 2) return;
+
 		double tfRange = 24;
 		double midY = PAD_T + plotH / 2;
 		double half = (plotH / 2) * 0.8;
 
-		g.setStroke(Color.rgb(183, 148, 246, 0.28));
+		g.setStroke(Color.rgb(183, 148, 246, 0.16));
+		g.setLineWidth(1);
 		g.setLineDashes(6, 6);
 		g.strokeLine(PAD_L, midY, width - PAD_R, midY);
 		g.setLineDashes(null);
-		g.beginPath();
 
-		for (int i = 0; i < centers.length; i++)
+		double x0 = fX(centers[0], plotW);
+		double x1 = fX(centers[n - 1], plotW);
+		double span = x1 - x0;
+		double[] xs = new double[n];
+		double[] ys = new double[n];
+		List<Stop> line = new ArrayList<>(n);
+		List<Stop> glow = new ArrayList<>(n);
+		List<Stop> fill = new ArrayList<>(n);
+
+		for (int i = 0; i < n; i++)
 		{
-			double d = dispMic[i] - dispSolo[i];
-			double x = fX(centers[i], plotW);
-			double y = midY - Math.clamp(d, -tfRange, tfRange) / tfRange * half;
-			if (i == 0) g.moveTo(x, y);
-			else
-				g.lineTo(x, y);
+			double d = tf[i] - trim;
+			xs[i] = fX(centers[i], plotW);
+			ys[i] = midY - Math.clamp(d, -tfRange, tfRange) / tfRange * half;
+
+			double edge = transferEdgeFade(centers[i]);
+			double emph = transferEmphasis(d);
+			double pos = Math.clamp((xs[i] - x0) / span, 0.0, 1.0);
+			line.add(new Stop(pos, TF_LINE.deriveColor(0, 1, 1, edge * (0.22 + 0.68 * emph))));
+			glow.add(new Stop(pos, TF_LINE.deriveColor(0, 1, 1, edge * 0.14 * emph)));
+			fill.add(new Stop(pos, TF_LINE.deriveColor(0, 1, 1, edge * 0.12 * emph)));
 		}
+
+		// The area between the curve and 0 dB, so a deviation reads as a
+		// region rather than just a line.
+		g.beginPath();
+		g.moveTo(xs[0], midY);
+		for (int i = 0; i < n; i++)
+			g.lineTo(xs[i], ys[i]);
+		g.lineTo(xs[n - 1], midY);
+		g.closePath();
+		g.setFill(new LinearGradient(x0, 0, x1, 0, false, CycleMethod.NO_CYCLE, fill));
+		g.fill();
+
+		g.beginPath();
+		g.moveTo(xs[0], ys[0]);
+		for (int i = 1; i < n; i++)
+			g.lineTo(xs[i], ys[i]);
 
 		// The glow is a wider translucent stroke under the line, not a
 		// DropShadow, which renders through an offscreen pass every frame.
-		g.setStroke(Color.rgb(183, 148, 246, 0.2));
-		g.setLineWidth(7);
+		g.setStroke(new LinearGradient(x0, 0, x1, 0, false, CycleMethod.NO_CYCLE, glow));
+		g.setLineWidth(6);
 		g.stroke();
-		g.setLineWidth(2.5);
-		g.setStroke(TF_LINE);
+		g.setStroke(new LinearGradient(x0, 0, x1, 0, false, CycleMethod.NO_CYCLE, line));
+		g.setLineWidth(1.6);
 		g.stroke();
 	}
 
@@ -340,7 +404,7 @@ public final class Draw
 		g.setTextAlign(TextAlignment.LEFT);
 		g.setFill(Color.rgb(183, 148, 246, 0.9));
 		g.setFont(Fonts.mono(FontWeight.SEMI_BOLD, 9));
-		g.fillText("TF · MIC − SOLO  (dB)", PAD_L + 8, PAD_T + 11);
+		g.fillText("TRANSFER · MIC − SOLO  (dB)", PAD_L + 8, PAD_T + 11);
 	}
 
 	private record Peak(int i, double v, double prom, double f)

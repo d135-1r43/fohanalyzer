@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="The analyzer window in its split view: the action strip above the dual spectrum plot and the spectrograph, and the rail with source levels, the SPL meter against its venue limit, and the logged rings" width="100%">
+  <img src="docs/screenshot.png" alt="The analyzer window in its split view: the action strip above the dual spectrum plot, the spectrograph and the piano keyboard under it, and the rail with source levels, the SPL meter against its venue limit, and the logged rings" width="100%">
 </p>
 
 ## What it does
@@ -40,8 +40,10 @@
 - **Venue SPL limit.** Set a limit in Preferences and the Leq turns amber within 3 dB of it
   and red above it. The meter adds a bar with the limit marked, the time spent over it since
   the last reset, and a 30-minute trend. With no limit set none of this is shown.
-- **Peak hold, peak markers, transfer function.** Overlays for the mic−solo difference and
-  for what the plot did while you were not looking.
+- **Peak hold, peak markers, transfer curve.** Overlays for what the plot did while you were
+  not looking, and for the mic − solo difference, smoothed and faint where the two agree.
+- **Piano keyboard.** Keys along the frequency axis at their pitch, so a peak can be named as
+  a note; the 88 of a grand are lit, the rest darker. Preferences → Display turns it off.
 - **Reference capture.** A dashed ghost of both traces, to A/B before against after EQ.
 - **Spectrograph.** A scrolling time × frequency view of the mic, the solo bus or their
   difference, on the RTA's frequency axis — alone or split under the RTA. A ring shows as a

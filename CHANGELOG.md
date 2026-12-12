@@ -5,6 +5,8 @@ carries the `.dmg`. Dependency bumps are summarised rather than listed one by on
 
 ## [Unreleased]
 
+## [2.8.0] — 2026-12-12
+
 ### Added
 
 - A piano keyboard along the whole frequency axis, each key at its pitch, so a peak can be
@@ -21,6 +23,7 @@ carries the `.dmg`. Dependency bumps are summarised rather than listed one by on
   deviations stand out.
 - Mic−Solo is called Transfer on the strip, in the rail and in Preferences; the minus was
   lost at that size and "MicSolo" said nothing.
+- Runs on JavaFX 27.0.1.1 and Jetty 12.1.16.
 
 ## [2.7.0] — 2026-11-22
 
@@ -141,7 +144,8 @@ The first release of the JavaFX version, shipped as a self-contained macOS bundl
 - Logs through SLF4J instead of the console.
 - Licensed under GPL-3.0-or-later.
 
-[Unreleased]: https://github.com/d135-1r43/fohanalyzer-java/compare/fohanalyzer-java-2.7.0...HEAD
+[Unreleased]: https://github.com/d135-1r43/fohanalyzer-java/compare/fohanalyzer-java-2.8.0...HEAD
+[2.8.0]: https://github.com/d135-1r43/fohanalyzer-java/releases/tag/fohanalyzer-java-2.8.0
 [2.7.0]: https://github.com/d135-1r43/fohanalyzer-java/releases/tag/fohanalyzer-java-2.7.0
 [2.6.0]: https://github.com/d135-1r43/fohanalyzer-java/releases/tag/fohanalyzer-java-2.6.0
 [2.5.0]: https://github.com/d135-1r43/fohanalyzer-java/releases/tag/fohanalyzer-java-2.5.0

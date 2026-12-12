@@ -5,8 +5,17 @@ carries the `.dmg`. Dependency bumps are summarised rather than listed one by on
 
 ## [Unreleased]
 
+### Added
+
+- A piano keyboard along the whole frequency axis, each key at its pitch, so a peak can be
+  named as a note. Keys beyond a grand's 88, A0 to C8, are darker. The Cs are labelled with
+  their octave; the key under the mouse lights up and shows its note. Preferences → Display
+  turns it off.
+
 ### Changed
 
+- The frequency labels are repeated above the plot, so a frequency can be read off at the top
+  of the RTA as well as at the bottom.
 - The transfer curve is calmer: smoothed across a sixth of an octave and over about 0.7 s,
   faded out below 50 Hz and above 12 kHz, and faint where mic and solo agree, so only the
   deviations stand out.

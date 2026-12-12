@@ -50,6 +50,7 @@ public final class Settings
 	private static final String MARKERS = "markers";
 	private static final String MARKER_SOURCE = "markerSource";
 	private static final String SHOW_TRANSFER = "showTransfer";
+	private static final String SHOW_PIANO = "showPiano";
 	private static final String VIEW = "view";
 	private static final String SPECTRO_SOURCE = "spectroSource";
 	private static final String SPECTRO_HISTORY = "spectroHistory";
@@ -163,6 +164,7 @@ public final class Settings
 		state.markers.set(d.markers.get());
 		state.markerSource.set(d.markerSource.get());
 		state.showTransfer.set(d.showTransfer.get());
+		state.showPiano.set(d.showPiano.get());
 		state.view.set(d.view.get());
 		state.spectroSource.set(d.spectroSource.get());
 		state.spectroHistory.set(d.spectroHistory.get());
@@ -284,6 +286,7 @@ public final class Settings
 		st.peakHold.set(prefs.getBoolean(PEAK_HOLD, st.peakHold.get()));
 		st.markers.set(prefs.getBoolean(MARKERS, st.markers.get()));
 		st.showTransfer.set(prefs.getBoolean(SHOW_TRANSFER, st.showTransfer.get()));
+		st.showPiano.set(prefs.getBoolean(SHOW_PIANO, st.showPiano.get()));
 		st.soloStereo.set(prefs.getBoolean(SOLO_STEREO, st.soloStereo.get()));
 
 		int port = prefs.getInt(MCP_PORT, st.mcpPort.get());
@@ -402,6 +405,7 @@ public final class Settings
 		st.markers.addListener((o, a, v) -> prefs.putBoolean(MARKERS, v));
 		st.markerSource.addListener((o, a, v) -> prefs.put(MARKER_SOURCE, v));
 		st.showTransfer.addListener((o, a, v) -> prefs.putBoolean(SHOW_TRANSFER, v));
+		st.showPiano.addListener((o, a, v) -> prefs.putBoolean(SHOW_PIANO, v));
 		st.view.addListener((o, a, v) -> prefs.putInt(VIEW, v.intValue()));
 		st.spectroSource.addListener((o, a, v) -> prefs.putInt(SPECTRO_SOURCE, v.intValue()));
 		st.spectroHistory.addListener((o, a, v) -> prefs.putInt(SPECTRO_HISTORY, v.intValue()));

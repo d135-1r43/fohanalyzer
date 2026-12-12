@@ -612,7 +612,16 @@ public final class PreferencesWindow
 		state.spectroSource.addListener((o, a, b) -> vis.run());
 		vis.run();
 
+		Label pianoLbl = new Label("Piano keyboard under the plot");
+		pianoLbl.getStyleClass().add("ctl-lbl");
+		Region pianoSp = new Region();
+		HBox.setHgrow(pianoSp, Priority.ALWAYS);
+		HBox pianoRow = new HBox(pianoLbl, pianoSp, new Toggle(state.showPiano, "#22d3ee"));
+		pianoRow.setAlignment(Pos.CENTER_LEFT);
+
 		return section("Display",
+			pianoRow,
+			hint("Keys at their pitch across the frequency axis, so a peak can be named as a note."),
 			label("Peak markers follow"), new Segmented(markerIdx, markerOpts),
 			label("Spectrograph source"), new Segmented(state.spectroSource, srcOpts),
 			label("Spectrograph history"), new Segmented(state.spectroHistory, histOpts),

@@ -45,6 +45,10 @@ public final class AppState
 	public final BooleanProperty markers = new SimpleBooleanProperty(true);
 	public final StringProperty markerSource = new SimpleStringProperty("mic");
 	public final BooleanProperty showTransfer = new SimpleBooleanProperty(false);
+	/**
+	 * A piano keyboard under the frequency axis, so notes can be found by eye.
+	 */
+	public final BooleanProperty showPiano = new SimpleBooleanProperty(true);
 
 	// Plot view: the RTA, the spectrograph, or both stacked
 	public static final int VIEW_RTA = 0;

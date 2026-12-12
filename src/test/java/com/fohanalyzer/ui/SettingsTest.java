@@ -52,6 +52,7 @@ class SettingsTest
 		first.markers.set(false);
 		first.markerSource.set("solo");
 		first.showTransfer.set(true);
+		first.showPiano.set(false);
 		first.showSpl.set(true);
 		first.soloTrim.set(-12.5);
 		first.view.set(AppState.VIEW_SPLIT);
@@ -72,6 +73,7 @@ class SettingsTest
 		assertFalse(next.markers.get());
 		assertEquals("solo", next.markerSource.get());
 		assertTrue(next.showTransfer.get());
+		assertFalse(next.showPiano.get());
 		assertTrue(next.showSpl.get());
 		assertEquals(-12.5, next.soloTrim.get(), 1e-9);
 		assertEquals(AppState.VIEW_SPLIT, next.view.get());

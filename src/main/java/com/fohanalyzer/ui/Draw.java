@@ -27,12 +27,24 @@ public final class Draw
 
 	public static final double PAD_L = 50;
 	public static final double PAD_R = 16;
-	public static final double PAD_T = 18;
+	/** Room above the plot, for the frequency labels repeated there. */
+	public static final double PAD_T = 26;
 	public static final double PAD_B = 50;
 
 	private static final double[] FREQ_MAJ_F = { 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000 };
 	private static final String[] FREQ_MAJ_L = { "20", "50", "100", "200", "500", "1k", "2k", "5k", "10k", "20k" };
 	private static final Color TF_LINE = Color.web("#b794f6");
+	/**
+	 * Gap between the plot's bottom edge and the piano, below the Hz labels.
+	 */
+	public static final double PIANO_GAP = 24;
+	/** Height of the piano keys. */
+	public static final double PIANO_H = 18;
+	/** Room the piano takes from the plot: the keys, their labels, a gap. */
+	public static final double PIANO_SPACE = PIANO_H + 18;
+	/** MIDI notes of a grand piano's lowest and highest keys, A0 and C8. */
+	static final int PIANO_LO = 21;
+	static final int PIANO_HI = 108;
 	private static final double[] FREQ_MIN = { 30, 40, 70, 300, 400, 700, 3000, 4000, 7000, 15000 };
 
 	private Draw()
@@ -151,6 +163,20 @@ public final class Draw
 		{
 			double x = Math.round(fX(FREQ_MAJ_F[i], plotW)) + 0.5;
 			g.fillText(FREQ_MAJ_L[i], x, bottom + 8);
+		}
+	}
+
+	/** The frequency labels again, over the plot's top edge at {@code top}. */
+	public static void drawFreqLabelsTop(GraphicsContext g, double plotW, double top)
+	{
+		g.setFont(Fonts.mono(11));
+		g.setTextAlign(TextAlignment.CENTER);
+		g.setTextBaseline(VPos.BOTTOM);
+		g.setFill(Color.web("#6d7d8e"));
+		for (int i = 0; i < FREQ_MAJ_F.length; i++)
+		{
+			double x = Math.round(fX(FREQ_MAJ_F[i], plotW)) + 0.5;
+			g.fillText(FREQ_MAJ_L[i], x, top - 6);
 		}
 	}
 
@@ -560,6 +586,104 @@ public final class Draw
 			g.setFill(lines.get(i).c());
 			g.fillText(lines.get(i).t(), bx + 9, by + 7 + i * 16);
 		}
+	}
+
+	static boolean isBlackKey(int midi)
+	{
+		int pc = Math.floorMod(midi, 12);
+		return pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10;
+	}
+
+	/**
+	 * x of MIDI note {@code m}, fractional notes included; A4 = 69 = 440 Hz.
+	 */
+	static double midiX(double m, double plotW)
+	{
+		return fX(440 * Math.pow(2, (m - 69) / 12), plotW);
+	}
+
+	/**
+	 * A piano keyboard across the whole frequency axis, each key at its pitch.
+	 * A black key covers its own semitone; a white key its own and half of each
+	 * black neighbour, so the white keys tile without gaps and every key is
+	 * centred on its note. Keys cut by the plot's edges are clipped there. Keys
+	 * beyond a grand piano's 88, A0 to C8, are drawn darker. Under the keys,
+	 * every C is labelled with its octave; the key under the mouse
+	 * ({@code hoverF}, NaN for none) is lit and labelled with its note.
+	 */
+	public static void drawPiano(GraphicsContext g, double plotW, double top, double hoverF)
+	{
+		double left = PAD_L;
+		double right = PAD_L + plotW;
+		int lo = (int)Math.floor(freqMidi(Engine.FMIN));
+		int hi = (int)Math.ceil(freqMidi(Engine.FMAX));
+		int hover = Double.isNaN(hoverF) ? Integer.MIN_VALUE : (int)Math.round(freqMidi(hoverF));
+		Color lit = Color.web("#22d3ee");
+
+		g.save();
+		g.beginPath();
+		g.rect(left, top, plotW, PIANO_H);
+		g.clip();
+		g.setLineWidth(1);
+
+		for (int m = lo; m <= hi; m++)
+		{
+			if (isBlackKey(m)) continue;
+			double x0 = Math.round(midiX(isBlackKey(m - 1) ? m - 1 : m - 0.5, plotW));
+			double x1 = Math.round(midiX(isBlackKey(m + 1) ? m + 1 : m + 0.5, plotW));
+			g.setFill(m == hover ? lit.deriveColor(0, 1, 1, 0.85)
+				: onGrand(m) ? Color.rgb(196, 205, 216, 0.55) : Color.rgb(196, 205, 216, 0.16));
+			g.fillRect(x0, top, x1 - x0, PIANO_H);
+			g.setStroke(Color.web("#080b11"));
+			g.strokeLine(x1 - 0.5, top, x1 - 0.5, top + PIANO_H);
+		}
+
+		for (int m = lo; m <= hi; m++)
+		{
+			if (!isBlackKey(m)) continue;
+			double x0 = midiX(m - 0.45, plotW);
+			double x1 = midiX(m + 0.45, plotW);
+			g.setFill(m == hover ? lit : onGrand(m) ? Color.web("#141a23") : Color.web("#0d1118"));
+			g.fillRect(x0, top, x1 - x0, PIANO_H * 0.6);
+		}
+		g.restore();
+
+		// The labels sit under the keys, where they have an octave of room
+		// each instead of a key's width, and are kept inside the plot.
+		g.setFont(Fonts.mono(9));
+		g.setTextAlign(TextAlignment.CENTER);
+		g.setTextBaseline(VPos.TOP);
+		double labelY = top + PIANO_H + 3;
+		double half = 10;
+		double hoverX = hover == Integer.MIN_VALUE ? Double.NaN
+			: Math.clamp(midiX(hover, plotW), left + half, right - half);
+
+		for (int m = lo; m <= hi; m++)
+		{
+			if (Math.floorMod(m, 12) != 0) continue;
+			g.setFill(onGrand(m) ? Color.web("#6d7d8e") : Color.web("#3a4552"));
+			double x = midiX(m, plotW);
+			if (x < left + half || x > right - half) continue;
+			if (Math.abs(x - hoverX) < 2 * half + 4) continue;
+			g.fillText("C" + (Math.floorDiv(m, 12) - 1), x, labelY);
+		}
+		if (!Double.isNaN(hoverX))
+		{
+			g.setFill(lit);
+			g.fillText(Engine.noteName(hoverF), hoverX, labelY);
+		}
+	}
+
+	/** Whether MIDI note {@code m} is one of a grand piano's 88 keys. */
+	static boolean onGrand(int m)
+	{
+		return m >= PIANO_LO && m <= PIANO_HI;
+	}
+
+	/** MIDI note number of {@code f}, fractional; A4 = 69 = 440 Hz. */
+	static double freqMidi(double f)
+	{
+		return 69 + 12 * Math.log(f / 440) / Math.log(2);
 	}
 
 	public static void drawZoneStrip(GraphicsContext g, double plotW, double plotH, double width, double height)

@@ -104,7 +104,8 @@ public final class AnalyzerView extends Region
 		if (width <= 0 || height <= 0) return;
 		GraphicsContext g = canvas.getGraphicsContext2D();
 		double plotW = width - Draw.PAD_L - Draw.PAD_R;
-		double plotH = height - Draw.PAD_T - Draw.PAD_B;
+		boolean piano = state.showPiano.get();
+		double plotH = height - Draw.PAD_T - Draw.PAD_B - (piano ? Draw.PIANO_SPACE : 0);
 		if (plotW <= 0 || plotH <= 0) return;
 
 		g.clearRect(0, 0, width, height);
@@ -187,7 +188,9 @@ public final class AnalyzerView extends Region
 		Draw.drawBackground(g, width, height);
 		if (rtaShown && rtaH > 0) drawRta(g, centers, width, plotW, rtaH, micOn, soloOn);
 		if (spectroShown && specH > 0) drawSpectrograph(g, centers, frac, width, plotW, specTop, specH);
+		Draw.drawFreqLabelsTop(g, plotW, Draw.PAD_T);
 		Draw.drawFreqLabels(g, plotW, Draw.PAD_T + plotH);
+		if (piano) Draw.drawPiano(g, plotW, Draw.PAD_T + plotH + Draw.PIANO_GAP, hoverFreq(plotW));
 
 		// The located ring runs down the RTA and the spectrograph both, so it
 		// can be followed back through the history.
@@ -199,7 +202,14 @@ public final class AnalyzerView extends Region
 			Draw.drawHoverTooltip(g, new Draw.Mouse(mouseX, mouseY, true), centers, xs,
 				sig.dispMic, sig.trimSolo, state.soloTrim.get(), width, plotW, rtaH, micOn, soloOn);
 		}
-		Draw.drawZoneStrip(g, plotW, plotH, width, height);
+		Draw.drawZoneStrip(g, plotW, plotH + (piano ? Draw.PIANO_SPACE : 0), width, height);
+	}
+
+	/** The frequency under the mouse, or NaN when it is not over the plot. */
+	private double hoverFreq(double plotW)
+	{
+		double n = (mouseX - Draw.PAD_L) / plotW;
+		return mouseInside && n >= 0 && n <= 1 ? Engine.normFreq(n) : Double.NaN;
 	}
 
 	/** The SPL meter's Leq in dB SPL, for the MCP history; null before any. */

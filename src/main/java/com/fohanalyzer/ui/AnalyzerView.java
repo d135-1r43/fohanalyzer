@@ -1,6 +1,7 @@
 package com.fohanalyzer.ui;
 
 import com.fohanalyzer.audio.AudioSource;
+import com.fohanalyzer.dev.Demo;
 import com.fohanalyzer.dsp.LeqMeter;
 import com.fohanalyzer.dsp.SignalState;
 import com.fohanalyzer.dsp.Stats;
@@ -28,6 +29,7 @@ public final class AnalyzerView extends Region
 	private static final double SPLIT_RTA_SHARE = 0.55;
 
 	private final AppState state;
+	private final boolean demo = Demo.enabled();
 	private final Canvas canvas = new Canvas();
 	private final SignalState sig = new SignalState();
 	private final TransferCurve transfer = new TransferCurve();
@@ -130,6 +132,7 @@ public final class AnalyzerView extends Region
 
 		sig.setSoloTrim(state.soloTrim.get());
 		float[] rawMic = liveMic != null ? liveMic : sim.mic();
+		if (demo && liveMic == null) Demo.addRing(centers, frac, t, rawMic);
 		sig.update(rawMic,
 			liveSolo != null ? liveSolo : sim.solo(),
 			mvc, svc, centers, state.smoothing.get(), state.avgN.get());

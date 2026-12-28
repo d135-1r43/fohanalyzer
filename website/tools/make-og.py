@@ -141,7 +141,8 @@ right = W - PAD
 base_y, max_h = 372, 190
 
 # The app's spectrograph palette, quiet to loud.
-HEAT = [(12, 28, 58), (22, 92, 140), (30, 170, 170), (120, 214, 80), (238, 226, 90)]
+HEAT = [(10, 16, 32), (15, 27, 62), (24, 72, 142), (40, 150, 205), (140, 220, 240)]
+RING = (255, 59, 78)
 
 
 def heat(v):
@@ -162,11 +163,21 @@ for i in range(BARS):
 	x = right - (BARS - i) * (BW + GAP)
 	for r in range(ROWS):
 		drift = 0.08 * math.sin(r * 0.9 + p * 7.0) + 0.05 * math.sin(r * 2.3 - p * 13.0)
-		# A ring that comes and goes at one column, the way the app shows one.
-		ring = 0.35 if i == 13 and r in (2, 3, 7, 8, 9) else 0.0
-		col = heat(level(p) * 0.95 + drift + ring - 0.05)
+		col = heat(level(p) * 0.95 + drift - 0.05)
 		y = top_s + r * RH
 		d.rectangle([x, y, x + BW + GAP - 1, y + RH - 1], fill=lerp(col, BG, 0.25))
+
+# A ring still sounding, the way the app shows one: a bright red core in a
+# soft glow, from now back to where it began.
+rx = right - (BARS - 13) * (BW + GAP) + (BW + GAP) // 2
+ry = top_s + 7 * RH
+halo = Image.new("L", (W, H), 0)
+ImageDraw.Draw(halo).rounded_rectangle([rx - 4, top_s, rx + 4, ry], radius=4, fill=230)
+halo = halo.filter(ImageFilter.GaussianBlur(6))
+halo.paste(0, (0, 0, W, top_s))
+img.paste(RING, (0, 0), halo)
+d.rounded_rectangle([rx - 2, top_s, rx + 2, ry], radius=2, fill=RING)
+d.line([(rx, top_s), (rx, ry - 2)], fill=(255, 227, 229))
 
 for i in range(BARS):
 	p = i / (BARS - 1)

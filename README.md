@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="The analyzer window in its split view: the action strip above the dual spectrum plot, the spectrograph and the piano keyboard under it, and the rail with source levels, the SPL meter against its venue limit, and the logged rings" width="100%">
+  <img src="docs/screenshot.png" alt="The analyzer window in its split view: the action strip above the dual spectrum plot, the spectrograph with a glowing red trace where the mic is ringing at 2.5 kHz and the piano keyboard under it, and the rail with source levels, the SPL meter against its venue limit, and the logged rings" width="100%">
 </p>
 
 ## What it does
@@ -385,7 +385,7 @@ Pass a number for a longer delay (`PROBE=20`), e.g. to snapshot *after* a hot re
 
 **Demo mode.** `FOH_DEMO=true` starts with a show in progress instead of the stored settings
 and real inputs: named live inputs, a calibrated SPL meter partway through its window, two
-logged rings, a reference, and a venue limit with half an hour of Leq behind it, in the split
+logged rings, one of them building on the mic, a reference, and a venue limit with half an hour of Leq behind it, in the split
 view. The screenshots in this file and on the website are
 `FOH_DEMO=true PROBE=13 PROBE_PREFS=1 mvn -q javafx:run`, with the main shot cropped to
 2732×1640.

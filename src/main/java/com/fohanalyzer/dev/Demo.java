@@ -43,6 +43,14 @@ public final class Demo
 	/** How much Leq history the limit trend is staged with. */
 	private static final int TREND_SECONDS = 30 * 60;
 
+	/** The ring that is building while the shot is taken. */
+	private static final double RING_HZ = 2512;
+	/** Seconds into the show it starts, and how it grows to its level. */
+	private static final double RING_START = 7;
+	private static final double RING_FROM_DBFS = -32;
+	private static final double RING_DB_PER_SEC = 4;
+	private static final double RING_TO_DBFS = -20;
+
 	private Demo()
 	{
 	}
@@ -87,10 +95,25 @@ public final class Demo
 		settle.setOnFinished(e -> state.captureNonce.set(state.captureNonce.get() + 1));
 		settle.play();
 
-		ring(state, 2512, 6, "21:41");
+		ring(state, RING_HZ, 6, "21:41");
 		ring(state, 316, 4, "21:37");
-		state.locateFreq.set(2512.0);
 		state.detectStatus.set("YIN · 2.51 kHz · 94% confidence");
+	}
+
+	/**
+	 * Feedback for the simulated mic, which has none of its own: a tone that
+	 * sets in and builds, so the spectrograph has a ring to mark.
+	 */
+	public static void addRing(double[] centers, int frac, double t, float[] mic)
+	{
+		if (t < RING_START) return;
+
+		double db = Math.min(RING_TO_DBFS, RING_FROM_DBFS + RING_DB_PER_SEC * (t - RING_START));
+		for (int i = 0; i < centers.length; i++)
+		{
+			double octaves = Math.abs(Math.log(centers[i] / RING_HZ) / Math.log(2));
+			if (octaves <= 0.5 / frac) mic[i] = (float)Math.max(mic[i], db);
+		}
 	}
 
 	private static void ring(AppState state, double hz, int cut, String time)

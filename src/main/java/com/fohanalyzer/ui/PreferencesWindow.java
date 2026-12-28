@@ -1,5 +1,6 @@
 package com.fohanalyzer.ui;
 
+import com.fohanalyzer.dsp.RingDetector;
 import com.fohanalyzer.dsp.SplLimit;
 import com.fohanalyzer.mcp.McpHttpServer;
 import com.fohanalyzer.ui.controls.ChannelSelect;
@@ -625,7 +626,10 @@ public final class PreferencesWindow
 			label("Peak markers follow"), new Segmented(markerIdx, markerOpts),
 			label("Spectrograph source"), new Segmented(state.spectroSource, srcOpts),
 			label("Spectrograph history"), new Segmented(state.spectroHistory, histOpts),
-			label("Spectrograph colour range"), rangeRow, key, diffHint);
+			label("Spectrograph colour range"), rangeRow, key,
+			hint("Red marks a frequency the mic is ringing at: a narrow tone that has stayed for "
+				+ Math.round(RingDetector.CONFIRM_SEC) + " s or more. A long held note can show up too."),
+			diffHint);
 	}
 
 	private int markerIndex()

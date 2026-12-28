@@ -3,6 +3,7 @@ package com.fohanalyzer.ui;
 import com.fohanalyzer.engine.Engine;
 import com.fohanalyzer.engine.Zone;
 import com.fohanalyzer.ui.controls.Trim;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -33,6 +34,7 @@ public final class Draw
 
 	private static final double[] FREQ_MAJ_F = { 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000 };
 	private static final String[] FREQ_MAJ_L = { "20", "50", "100", "200", "500", "1k", "2k", "5k", "10k", "20k" };
+	private static final Font RING_FONT = Fonts.mono(FontWeight.SEMI_BOLD, 11);
 	private static final Color TF_LINE = Color.web("#b794f6");
 	/**
 	 * Gap between the plot's bottom edge and the piano, below the Hz labels.
@@ -483,6 +485,70 @@ public final class Draw
 			g.setTextBaseline(VPos.CENTER);
 			g.fillText(label, bx + 6, by + 9);
 		}
+	}
+
+	/**
+	 * A ring's trace down the spectrograph. The glow is a gradient across a
+	 * capsule, not an effect, for the reason given at {@link #dot}.
+	 */
+	static void drawRingTrace(GraphicsContext g, double x, double top, double bottom, double glow, boolean live)
+	{
+		double strength = live ? 1 : 0.6;
+		Color red = Color.web("#ff3b4e");
+		g.setFill(new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
+			new Stop(0, red.deriveColor(0, 1, 1, 0)),
+			new Stop(0.3, red.deriveColor(0, 1, 1, 0.16 * strength)),
+			new Stop(0.5, red.deriveColor(0, 1, 1, 0.75 * strength)),
+			new Stop(0.7, red.deriveColor(0, 1, 1, 0.16 * strength)),
+			new Stop(1, red.deriveColor(0, 1, 1, 0))));
+		roundRect(g, x - glow, top, glow * 2, bottom - top, glow);
+
+		g.setFill(live ? red : red.deriveColor(0, 1, 1, 0.85));
+		roundRect(g, x - 1.75, top, 3.5, bottom - top, 1.75);
+		if (!live) return;
+
+		g.setFill(Color.web("#ffe3e5"));
+		roundRect(g, x - 0.6, top, 1.2, bottom - top, 0.6);
+	}
+
+	/**
+	 * Where a ring's tag goes: right of the trace's newest end, or left of it
+	 * at the plot's edge.
+	 */
+	static Rectangle2D ringTagBox(double freq, double traceTop, double top, double h, double plotW)
+	{
+		double x = fX(freq, plotW);
+		double w = Fonts.width(RING_FONT, ringLabel(freq)) + 14;
+		double bx = x + 9 + w > PAD_L + plotW - 2 ? x - 9 - w : x + 9;
+		double by = pinLabel(traceTop + 5, top + 5, top + h - 23);
+		return new Rectangle2D(bx, by, w, 18);
+	}
+
+	/** The tag: solid while it rings, outlined once it is over. */
+	static void drawRingTag(GraphicsContext g, double freq, Rectangle2D box, boolean live)
+	{
+		double bx = box.getMinX();
+		double by = box.getMinY();
+		g.setFill(live ? Color.web("#ff3b4e") : Color.rgb(8, 11, 17, 0.82));
+		roundRect(g, bx, by, box.getWidth(), box.getHeight(), 9);
+		if (!live)
+		{
+			g.setStroke(Color.rgb(255, 91, 96, 0.6));
+			g.setLineWidth(1);
+			g.strokeRoundRect(bx, by, box.getWidth(), box.getHeight(), 18, 18);
+		}
+
+		g.setFont(RING_FONT);
+		g.setFill(live ? Color.web("#180405") : Color.web("#ff9a9f"));
+		g.setTextAlign(TextAlignment.LEFT);
+		g.setTextBaseline(VPos.CENTER);
+		g.fillText(ringLabel(freq), bx + 7, by + 9.5);
+	}
+
+	/** One decimal at most: the band centre is no more precise than that. */
+	private static String ringLabel(double freq)
+	{
+		return Engine.fmtShort(freq) + " · " + Engine.noteName(freq);
 	}
 
 	public static void drawLocateLine(GraphicsContext g, double locateFreq, double width,

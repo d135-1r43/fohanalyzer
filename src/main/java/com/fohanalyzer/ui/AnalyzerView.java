@@ -129,14 +129,15 @@ public final class AnalyzerView extends Region
 		Voice svc = liveSolo != null ? Voice.NEUTRAL : state.soloVoice();
 
 		sig.setSoloTrim(state.soloTrim.get());
-		sig.update(liveMic != null ? liveMic : sim.mic(),
+		float[] rawMic = liveMic != null ? liveMic : sim.mic();
+		sig.update(rawMic,
 			liveSolo != null ? liveSolo : sim.solo(),
 			mvc, svc, centers, state.smoothing.get(), state.avgN.get());
 
 		// Recorded whatever the view, so switching to it shows the past.
 		double dt = lastT < 0 ? 0 : t - lastT;
 		lastT = t;
-		spectrograph.record(frac, sig.dispMic, sig.trimSolo, state.spectroHistory.get(), dt);
+		spectrograph.record(frac, rawMic, sig.dispMic, sig.trimSolo, state.spectroHistory.get(), dt);
 		transfer.update(sig.dispMic, sig.dispSolo, centers, dt);
 
 		if (t - lastReport > 0.12)
@@ -281,6 +282,7 @@ public final class AnalyzerView extends Region
 		spectrograph.draw(g, top, h, plotW, centers, frac, state.spectroSource.get(),
 			state.spectroFloor.get(), state.spectroCeiling.get());
 		Draw.drawFreqGrid(g, plotW, top, h);
+		spectrograph.drawRings(g, top, h, plotW, centers);
 
 		g.restore();
 

@@ -108,6 +108,41 @@ class SpectrogramBufferTest
 	}
 
 	@Nested
+	class Ringing
+	{
+		@Test
+		void marksTheNewestRowsOfOneBand()
+		{
+			pushRows(3);
+			buf.markRinging(1, 2);
+
+			assertArrayEquals(new boolean[] { false, true, false }, buf.ringing(0));
+			assertArrayEquals(new boolean[] { false, true, false }, buf.ringing(1));
+			assertArrayEquals(new boolean[BANDS], buf.ringing(2));
+		}
+
+		@Test
+		void marksNoMoreRowsThanThereAre()
+		{
+			pushRows(2);
+			buf.markRinging(0, CAPACITY * 2);
+
+			assertTrue(buf.ringing(1)[0]);
+		}
+
+		@Test
+		void aReusedRowStartsUnmarked()
+		{
+			pushRows(CAPACITY);
+			buf.markRinging(0, CAPACITY);
+			pushRows(1);
+
+			assertFalse(buf.ringing(0)[0]);
+			assertTrue(buf.ringing(1)[0]);
+		}
+	}
+
+	@Nested
 	class Clearing
 	{
 		@Test

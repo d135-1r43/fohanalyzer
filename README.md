@@ -47,8 +47,8 @@
 - **Reference capture.** A dashed ghost of both traces, to A/B before against after EQ.
 - **Spectrograph.** A scrolling time × frequency view of the mic, the solo bus or their
   difference, on the RTA's frequency axis — alone or split under the RTA. A ring shows as a
-  bright vertical line that builds before it is obvious by ear, and the located ring is
-  marked down through the history.
+  bright vertical line that builds before it is obvious by ear; once it has stayed for 2 s it
+  gets a glowing red trace, tagged with its frequency and note. The located ring is marked down through the history.
 - **1/1 to 1/24 octave** resolution, with smoothing and frame averaging.
 - **AI assistant access (MCP).** An optional, read-only MCP server lets a harness such as
   Claude Code read the ring-out history, the readout history and the current band levels,

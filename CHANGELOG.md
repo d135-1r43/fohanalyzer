@@ -5,6 +5,17 @@ carries the `.dmg`. Dependency bumps are summarised rather than listed one by on
 
 ## [Unreleased]
 
+### Added
+
+- The spectrograph marks feedback with a glowing red trace, tagged with its frequency and
+  note: a narrow tone that stays put on the mic for 2 s or more is marked back to where it
+  began, and the trace ends when the ring does. A long held note can be marked too.
+
+### Changed
+
+- The spectrograph is smooth instead of tiled, in a palette from navy to icy white, so red is
+  only ever a ring.
+
 ## [2.8.0] — 2026-12-12
 
 ### Added

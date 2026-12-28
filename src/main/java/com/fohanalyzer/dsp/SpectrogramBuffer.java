@@ -26,6 +26,7 @@ public final class SpectrogramBuffer
 
 	private float[][] mic = new float[0][];
 	private float[][] solo = new float[0][];
+	private boolean[][] ringing = new boolean[0][];
 
 	private int head = 0;
 	private int size = 0;
@@ -52,6 +53,7 @@ public final class SpectrogramBuffer
 		this.historySec = historySec;
 		mic = new float[capacity][bands];
 		solo = new float[capacity][bands];
+		ringing = new boolean[capacity][bands];
 		clear();
 		return true;
 	}
@@ -66,7 +68,8 @@ public final class SpectrogramBuffer
 
 	/**
 	 * Append a row. Both arrays must have {@link #bands()} entries; they are
-	 * copied, so the caller may keep reusing them.
+	 * copied, so the caller may keep reusing them. No band of the new row is
+	 * marked as ringing.
 	 */
 	public void push(float[] micRow, float[] soloRow)
 	{
@@ -78,8 +81,20 @@ public final class SpectrogramBuffer
 		head = Math.floorMod(head - 1, capacity);
 		System.arraycopy(micRow, 0, mic[head], 0, bands);
 		System.arraycopy(soloRow, 0, solo[head], 0, bands);
+		java.util.Arrays.fill(ringing[head], false);
 		size = Math.min(size + 1, capacity);
 		written++;
+	}
+
+	/**
+	 * Mark a band as ringing in the newest {@code rows} rows, or in as many as
+	 * there are.
+	 */
+	public void markRinging(int band, int rows)
+	{
+		int n = Math.min(rows, size);
+		for (int age = 0; age < n; age++)
+			ringing[slot(age)][band] = true;
 	}
 
 	/** Physical slot of the row {@code age} rows old; 0 is the newest. */
@@ -105,6 +120,15 @@ public final class SpectrogramBuffer
 	public float[] solo(int age)
 	{
 		return solo[slot(age)];
+	}
+
+	/**
+	 * Which bands were ringing in the row {@code age} rows old. The array is
+	 * the buffer's own: do not modify it.
+	 */
+	public boolean[] ringing(int age)
+	{
+		return ringing[slot(age)];
 	}
 
 	/**
